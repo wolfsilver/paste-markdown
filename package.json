@@ -1,0 +1,60 @@
+{
+	"name": "paste-markdown",
+	"displayName": "Paste Markdown",
+	"description": "A powerful VS Code extension that automatically converts HTML content to Markdown format when pasting into markdown files.",
+	"version": "0.0.2",
+	"publisher": "R",
+	"private": true,
+	"license": "MIT",
+	"icon": "logo.png",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/wolfsilver/paste-markdown"
+	},
+	"engines": {
+		"vscode": "^1.100.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"activationEvents": [
+		"onLanguage:markdown"
+	],
+	"main": "./out/extension.js",
+	"browser": "./out/web/extension.js",
+	"contributes": {
+		"commands": [
+			{
+				"command": "pasteMarkdown.showOutput",
+				"title": "Show Paste Markdown Output",
+				"category": "Paste Markdown"
+			}
+		]
+	},
+	"scripts": {
+		"lint": "eslint",
+		"compile": "webpack --mode development",
+		"compile:web": "webpack --config webpack.web.config.js --mode development",
+		"watch": "webpack --mode development --watch",
+		"watch:web": "webpack --config webpack.web.config.js --mode development --watch",
+		"vscode:prepublish": "npm run package && npm run package:web",
+		"package": "webpack --mode production --devtool hidden-source-map",
+		"package:web": "webpack --config webpack.web.config.js --mode production --devtool hidden-source-map"
+	},
+	"devDependencies": {
+		"@eslint/js": "^9.13.0",
+		"@stylistic/eslint-plugin": "^2.9.0",
+		"@types/node": "^22",
+		"@types/turndown": "^5.0.5",
+		"@types/vscode": "^1.100.0",
+		"eslint": "^9.13.0",
+		"ts-loader": "^9.5.4",
+		"typescript": "^5.9.2",
+		"typescript-eslint": "^8.39.0",
+		"webpack": "^5.101.3",
+		"webpack-cli": "^6.0.1"
+	},
+	"dependencies": {
+		"turndown": "^7.2.1"
+	}
+}
