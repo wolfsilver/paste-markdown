@@ -2,7 +2,7 @@
 	"name": "paste-markdown",
 	"displayName": "Paste Markdown",
 	"description": "A powerful VS Code extension that automatically converts HTML content to Markdown format when pasting into markdown files.",
-	"version": "0.0.2",
+	"version": "0.0.3",
 	"publisher": "R",
 	"private": true,
 	"license": "MIT",

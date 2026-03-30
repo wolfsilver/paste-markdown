@@ -83,13 +83,13 @@ class NewFilePathGenerator {
 
 	constructor() {
 		Logger.debug('NewFilePathGenerator initialized');
-	}	async getNewFilePath(
+	} async getNewFilePath(
 		document: vscode.TextDocument,
 		fileName: string,
 		token: vscode.CancellationToken
 	): Promise<{ readonly uri: vscode.Uri; readonly overwrite: boolean } | undefined> {
 		Logger.debug('Generating new file path', { fileName, documentUri: document.uri.toString() });
-		
+
 		const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
 		if (!workspaceFolder) {
 			Logger.warn('No workspace folder found');
@@ -98,7 +98,7 @@ class NewFilePathGenerator {
 
 		const ext = path.extname(fileName);
 		const baseName = path.basename(fileName, ext);
-		
+
 		for (let i = 0; ; ++i) {
 			if (token.isCancellationRequested) {
 				return undefined;
@@ -106,7 +106,7 @@ class NewFilePathGenerator {
 
 			const name = i === 0 ? baseName : `${baseName}-${i}`;
 			const uri = vscode.Uri.joinPath(workspaceFolder.uri, name + ext);
-			
+
 			if (this._wasPathAlreadyUsed(uri)) {
 				continue;
 			}
@@ -115,10 +115,10 @@ class NewFilePathGenerator {
 			try {
 				await vscode.workspace.fs.stat(uri);
 			} catch {
-			// Does not exist
-			this._usedPaths.add(uri.toString());
-			Logger.info('Generated new file path', { path: uri.toString(), fileName });
-			return { uri, overwrite: false };
+				// Does not exist
+				this._usedPaths.add(uri.toString());
+				Logger.info('Generated new file path', { path: uri.toString(), fileName });
+				return { uri, overwrite: false };
 			}
 		}
 	}
@@ -136,7 +136,7 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 	static readonly markdownKind = vscode.DocumentDropOrPasteEditKind.Empty.append('text', 'markdown');
 	static readonly imageKind = vscode.DocumentDropOrPasteEditKind.Empty.append('text', 'markdown', 'image');
 	static readonly textKind = vscode.DocumentDropOrPasteEditKind.Text;
-	
+
 	private readonly _pathGenerator = new NewFilePathGenerator();
 
 	constructor() {
@@ -160,13 +160,13 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 			linkRegex.test(text) ||
 			codeBlockRegex.test(text) ||
 			boldItalicRegex.test(text);
-		
-		Logger.debug('Checking if text is markdown', { 
-			textLength: text.length, 
+
+		Logger.debug('Checking if text is markdown', {
+			textLength: text.length,
 			isMarkdown: isMarkdownText,
 			textPreview: text.substring(0, 100) + (text.length > 100 ? '...' : '')
 		});
-		
+
 		return isMarkdownText;
 	}
 
@@ -208,7 +208,7 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 		token: vscode.CancellationToken,
 	): Promise<vscode.DocumentPasteEdit | undefined> {
 		Logger.debug('Checking for media files in data transfer');
-		
+
 		// Check for image data (e.g., PNG or JPEG)
 		const imageDataTransferItem = dataTransfer.get('image/png') || dataTransfer.get('image/jpeg');
 		if (!imageDataTransferItem) {
@@ -261,7 +261,7 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 		// Determine filename
 		const fileName = file.name || path.basename(file.uri.path) || 'copied_image.png';
 		Logger.debug('Processing file URI', { uri: file.uri.toString(), fileName });
-		
+
 		// Generate new file path
 		const newFilePath = await this._pathGenerator.getNewFilePath(document, fileName, token);
 		if (!newFilePath || token.isCancellationRequested) {
@@ -287,13 +287,13 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 			// Read and copy the file
 			const sourceData = await vscode.workspace.fs.readFile(sourceUri);
 			const snippet = this._createImageSnippet(newFilePath.uri, file.name || 'alt text');
-			
+
 			Logger.info('Successfully created image edit from URI', {
 				sourceUri: sourceUri.toString(),
 				targetUri: newFilePath.uri.toString(),
 				dataSize: sourceData.length
 			});
-			
+
 			// Create paste edit with additional workspace edit
 			const pasteEdit = new vscode.DocumentPasteEdit(snippet, "Insert Image as Markdown", PasteMarkdownEditProvider.imageKind);
 			pasteEdit.additionalEdit = new vscode.WorkspaceEdit();
@@ -333,7 +333,7 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 
 		// Determine filename
 		const fileName = file.name || 'pasted_image.png';
-		
+
 		// Generate new file path
 		const newFilePath = await this._pathGenerator.getNewFilePath(document, fileName, token);
 		if (!newFilePath || token.isCancellationRequested) {
@@ -349,7 +349,7 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 
 		try {
 			const snippet = this._createImageSnippet(newFilePath.uri, file.name || 'alt text');
-			
+
 			// Create paste edit with additional workspace edit
 			const pasteEdit = new vscode.DocumentPasteEdit(snippet, "Insert Image as Markdown", PasteMarkdownEditProvider.imageKind);
 			pasteEdit.additionalEdit = new vscode.WorkspaceEdit();
@@ -379,7 +379,7 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 	private _createImageSnippet(imageUri: vscode.Uri, altText: string): vscode.SnippetString {
 		const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
 		let imagePath: string;
-		
+
 		if (workspaceFolder && imageUri.toString().startsWith(workspaceFolder.uri.toString())) {
 			// Get relative path from workspace root
 			imagePath = path.relative(workspaceFolder.uri.fsPath, imageUri.fsPath).replace(/\\/g, '/');
@@ -402,7 +402,7 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 		token: vscode.CancellationToken
 	): Promise<vscode.DocumentPasteEdit[] | undefined> {
 		Logger.debug('Checking for HTML content to convert');
-		
+
 		// Also read the text data in the clipboard
 		const textDataTransferItem = dataTransfer.get('text/plain');
 		if (!textDataTransferItem) {
@@ -434,8 +434,8 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 			}
 			Logger.debug('HTML data found', { htmlLength: html.length, htmlPreview: html.substring(0, 200) });
 			finalText = this.convertHtmlToMarkdown(html, text);
-			Logger.info('HTML converted to markdown', { 
-				originalLength: html.length, 
+			Logger.info('HTML converted to markdown', {
+				originalLength: html.length,
 				convertedLength: finalText.length,
 				conversionChanged: text !== finalText
 			});
@@ -468,6 +468,14 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 	 */
 	private convertHtmlToMarkdown(html: string, fallbackText: string): string {
 		Logger.debug('Starting HTML to Markdown conversion using Turndown');
+		const sanitizedHtml = this.sanitizeHtmlForMarkdownConversion(html);
+		const htmlForConversion = sanitizedHtml || html;
+		const normalizedFallbackText = fallbackText.trim();
+
+		if (!htmlForConversion) {
+			return normalizedFallbackText;
+		}
+
 		try {
 			const turndownService = new TurndownService({
 				headingStyle: 'atx',
@@ -483,21 +491,65 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 				taskListItems
 			]);
 
-			const markdown = turndownService.turndown(html).trim();
+			const markdown = turndownService.turndown(htmlForConversion).trim();
 			Logger.debug('Turndown conversion completed', { markdownLength: markdown.length });
 
-			// If conversion produced meaningful markdown, return it
-			if (markdown && markdown !== html.replace(/<[^>]*>/g, '').trim()) {
-				Logger.info('Turndown conversion successful');
-				return markdown;
+			if (markdown) {
+				const preferredMarkdown = this.preferPlainTextFallback(markdown, normalizedFallbackText);
+				Logger.info('Turndown conversion successful', {
+					usedPlainTextFallback: preferredMarkdown !== markdown,
+				});
+				return preferredMarkdown;
 			}
-			Logger.warn('Turndown conversion produced poor results, falling back');
+			Logger.warn('Turndown conversion produced empty output, falling back');
 		} catch (error) {
 			Logger.error('Turndown conversion failed', error);
 		}
 
 		// Fallback to original logic if turndown fails or produces poor results
-		return this.fallbackConvertHtmlToMarkdown(html, fallbackText);
+		return this.fallbackConvertHtmlToMarkdown(htmlForConversion, normalizedFallbackText || fallbackText);
+	}
+
+	private sanitizeHtmlForMarkdownConversion(html: string): string {
+		const sanitizedHtml = html
+			.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+			.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+			.replace(/<xml\b[^>]*>[\s\S]*?<\/xml>/gi, '')
+			.replace(/<meta\b[^>]*>/gi, '')
+			.replace(/<link\b[^>]*>/gi, '')
+			.replace(/<!--[\s\S]*?-->/g, '')
+			.trim();
+
+		Logger.debug('Sanitized HTML for conversion', {
+			originalLength: html.length,
+			sanitizedLength: sanitizedHtml.length,
+			changed: sanitizedHtml !== html,
+		});
+
+		return sanitizedHtml;
+	}
+
+	private preferPlainTextFallback(markdown: string, fallbackText: string): string {
+		if (!fallbackText) {
+			return markdown;
+		}
+
+		if (!this.containsClipboardNoise(markdown) || this.containsClipboardNoise(fallbackText)) {
+			return markdown;
+		}
+
+		Logger.warn('Converted markdown still contains clipboard noise, using plain text fallback');
+		return fallbackText;
+	}
+
+	private containsClipboardNoise(text: string): boolean {
+		if (!text || text.includes('```')) {
+			return false;
+		}
+
+		return /mso-[\w-]+/i.test(text)
+			|| /<!--[\s\S]*?-->/.test(text)
+			|| /(?:^|\s)(?:br|col|font|p|table|tbody|td|th|tr)\s*\{[^}]+\}/i.test(text);
 	}
 
 	/**
@@ -505,7 +557,7 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 	 */
 	private fallbackConvertHtmlToMarkdown(html: string, fallbackText: string): string {
 		Logger.debug('Using fallback HTML to Markdown conversion');
-		
+
 		// Simple regex to detect links
 		const linkRegex = /<a[^>]*href=["']([^"']*)["'][^>]*>(.*?)<\/a>/i;
 		const linkMatch = html.match(linkRegex);
@@ -567,6 +619,10 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 			return '';
 		}
 
+		if (rows.length === 1 && rows[0].length <= 1) {
+			return rows[0][0] || '';
+		}
+
 		let markdown = '';
 
 		// First row (headers)
@@ -586,7 +642,7 @@ class PasteMarkdownEditProvider implements vscode.DocumentPasteEditProvider {
 
 export function activate(context: vscode.ExtensionContext) {
 	Logger.info('Paste Markdown extension is being activated');
-	
+
 	// Enable our provider in markdown files
 	const selector: vscode.DocumentSelector = { language: 'markdown' };
 
@@ -604,10 +660,10 @@ export function activate(context: vscode.ExtensionContext) {
 		// List out all mime types that our provider should be invoked for on paste
 		pasteMimeTypes: ['text/plain', 'text/uri-list', 'files', 'text/markdown', 'image/*', 'audio/*', 'video/*', 'text/html'],
 	});
-	
+
 	context.subscriptions.push(registration);
 	Logger.info('Paste Markdown extension activated successfully');
-	
+
 	// Add command to show output channel
 	const showOutputCommand = vscode.commands.registerCommand('pasteMarkdown.showOutput', () => {
 		Logger.show();
